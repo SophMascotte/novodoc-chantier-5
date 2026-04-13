@@ -1,0 +1,17 @@
+{
+  "type": "compte_rendu_imagerie",
+  "schema_version": "1.1",
+  "date": "2025-03-18",
+  "modalite": "IRM",
+  "region": "Rachis lombaire",
+  "medecin_radiologue": "Dr LAMBERT",
+  "indication": "Lombalgies chroniques depuis 6 mois",
+  "technique": "IRM 1.5T, séquences T1, T2, STIR",
+  "resultats": "Discopathie L4-L5 avec protrusion discale postérieure médiane de 4mm. Pas de conflit disco-radiculaire significatif.",
+  "anomalies_detectees": [
+    "Discopathie L4-L5",
+    "Protrusion discale 4mm"
+  ],
+  "conclusion": "Discopathie L4-L5 modérée sans signe de compression radiculaire.",
+  "raw_text_excerpt": "COMPTE RENDU D'IMAGERIE\nClinique Radiologique Saint-Michel\n\nPatient : Jean DUPONT\nDate : 18/03/2025\nMédecin radiologue : Dr LAMBERT\n\nModalité : IRM\nRégion : Rachis lombaire\n\nIndication clinique : Lomb"
+}

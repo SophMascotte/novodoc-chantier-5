@@ -40,8 +40,8 @@
             "description": "Test marker/parameter name (e.g., TSH, Ferritine)"
           },
           "valeur": {
-            "type": "number",
-            "description": "Measured value"
+            "type": "string",
+            "description": "Measured value (as string from source document)"
           },
           "unite": {
             "type": "string",

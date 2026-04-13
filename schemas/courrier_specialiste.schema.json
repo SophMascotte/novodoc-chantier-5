@@ -20,47 +20,48 @@
       "format": "date",
       "description": "Letter date (YYYY-MM-DD format)"
     },
-    "specialiste": {
+    "expediteur": {
       "type": "string",
-      "description": "Specialist physician name"
+      "description": "Sending physician name"
     },
-    "specialite": {
+    "specialite_expediteur": {
       "type": "string",
-      "description": "Medical specialty"
+      "description": "Sender's medical specialty"
     },
-    "medecin_traitant": {
+    "destinataire": {
       "type": "string",
-      "description": "Referring physician name"
+      "description": "Receiving physician name"
     },
-    "motif_consultation": {
+    "motif": {
       "type": "string",
-      "description": "Reason for specialist consultation"
+      "description": "Reason for correspondence"
     },
-    "antecedents": {
+    "synthese_clinique": {
+      "type": "string",
+      "description": "Clinical summary"
+    },
+    "hypotheses_diagnostiques": {
       "type": "array",
-      "description": "Relevant medical history",
-      "items": {
-        "type": "string"
-      }
+      "description": "Diagnostic hypotheses",
+      "items": { "type": "string" }
     },
-    "resultats_examens": {
-      "type": "string",
-      "description": "Examination and test results"
+    "examens_realises": {
+      "type": "array",
+      "description": "Examinations performed",
+      "items": { "type": "string" }
     },
-    "diagnostic": {
-      "type": "string",
-      "description": "Specialist's diagnosis"
-    },
-    "traitement_propose": {
-      "type": "string",
-      "description": "Proposed treatment"
+    "traitements": {
+      "type": "array",
+      "description": "Treatments",
+      "items": { "type": "string" }
     },
     "recommandations": {
-      "type": "array",
-      "description": "Recommendations and follow-up",
-      "items": {
-        "type": "string"
-      }
+      "type": "string",
+      "description": "Recommendations"
+    },
+    "conclusion": {
+      "type": "string",
+      "description": "Conclusion"
     },
     "raw_text_excerpt": {
       "type": "string",

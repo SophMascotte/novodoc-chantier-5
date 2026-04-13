@@ -1,0 +1,30 @@
+{
+  "type": "ordonnance",
+  "schema_version": "1.1",
+  "date": "2025-03-15",
+  "medecin_prescripteur": "Dr Philippe MASSAT",
+  "specialite": "Médecin Généraliste",
+  "medicaments": [
+    {
+      "nom": "LEVOTHYROX",
+      "dosage": "50 µg",
+      "posologie": "1 comprimé le matin à jeun",
+      "duree": "3 mois"
+    },
+    {
+      "nom": "TARDYFERON",
+      "dosage": "80 mg",
+      "posologie": "1 comprimé/jour pendant le repas",
+      "duree": "2 mois"
+    },
+    {
+      "nom": "UVEDOSE",
+      "dosage": "100 000 UI",
+      "posologie": "1 ampoule par mois",
+      "duree": "3 mois"
+    }
+  ],
+  "complementaires": [],
+  "renouvellement": false,
+  "raw_text_excerpt": "Dr Philippe MASSAT\nMédecin Généraliste\nCabinet Médical 15 rue de la Santé, 75013 Paris\n\nORDONNANCE\n\nPatient : Jean DUPONT\nDate : 15/03/2025\n\n1. LEVOTHYROX 50 µg — 1 comprimé le matin à jeun — 3 mois\n2"
+}
