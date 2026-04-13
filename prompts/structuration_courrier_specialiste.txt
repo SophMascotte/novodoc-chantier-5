@@ -1,0 +1,23 @@
+Tu reçois le texte brut d'un courrier médical entre professionnels.
+Extrais et structure en JSON selon ce schéma exact :
+{
+  "type": "courrier_specialiste",
+  "schema_version": "1.1",
+  "date": "YYYY-MM-DD",
+  "expediteur": "",
+  "specialite_expediteur": "",
+  "destinataire": "",
+  "motif": "",
+  "synthese_clinique": "",
+  "hypotheses_diagnostiques": [],
+  "examens_realises": [],
+  "traitements": [],
+  "recommandations": "",
+  "conclusion": "",
+  "raw_text_excerpt": "<200 premiers caractères du texte source>"
+}
+
+Règles :
+- Ne jamais inventer de données. Si absent, laisser "" ou [].
+- Temperature : 0.1
+- Réponds UNIQUEMENT avec le JSON. Aucun texte autour.

@@ -1,0 +1,23 @@
+Tu reçois le texte brut d'un compte rendu médical.
+Extrais et structure en JSON selon ce schéma exact :
+{
+  "type": "compte_rendu_medecin",
+  "schema_version": "1.1",
+  "date": "YYYY-MM-DD",
+  "medecin": "",
+  "specialite": "",
+  "motif": "",
+  "antecedents": [],
+  "examen_clinique": "",
+  "hypotheses_diagnostiques": [],
+  "examens_demandes": [],
+  "traitements_en_cours": [],
+  "traitements_proposes": [],
+  "commentaires": "",
+  "raw_text_excerpt": "<200 premiers caractères du texte source>"
+}
+
+Règles :
+- Ne jamais inventer de données. Si absent, laisser "" ou [].
+- Temperature : 0.1
+- Réponds UNIQUEMENT avec le JSON. Aucun texte autour.

@@ -1,0 +1,24 @@
+Tu reçois le texte brut d'un questionnaire médical patient.
+Extrais et structure en JSON selon ce schéma exact :
+{
+  "type": "questionnaire",
+  "schema_version": "1.1",
+  "date": "YYYY-MM-DD",
+  "sections": [
+    {
+      "titre": "",
+      "reponses": [
+        { "question": "", "reponse": "", "score": null }
+      ]
+    }
+  ],
+  "symptomes_principaux": [],
+  "scores_pathologies": {},
+  "commentaires_patient": "",
+  "raw_text_excerpt": "<200 premiers caractères du texte source>"
+}
+
+Règles :
+- Ne jamais inventer de données. Si absent, laisser "" ou [].
+- Temperature : 0.1
+- Réponds UNIQUEMENT avec le JSON. Aucun texte autour.

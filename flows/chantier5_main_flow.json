@@ -1,0 +1,420 @@
+{
+  "flowName": "Chantier 5 - Medical Document Processing Pipeline",
+  "description": "Main workflow for processing medical documents: classification, structuring, and storage",
+  "version": "1.0",
+  "trigger": {
+    "name": "When a file is created (SharePoint)",
+    "type": "SharePointFileCreatedTrigger",
+    "description": "Triggered when a new document is uploaded to /docs_bruts/ folder",
+    "inputs": {
+      "siteUrl": "https://sharepoint.company.com/sites/medicalrecords",
+      "libraryId": "Shared Documents",
+      "folderPath": "/docs_bruts"
+    },
+    "outputs": {
+      "fileId": "Identifier of the created file",
+      "fileName": "Name of the file",
+      "fileContent": "File content stream",
+      "createdDate": "ISO 8601 timestamp"
+    }
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "name": "Route by File Extension",
+      "type": "Switch",
+      "description": "Branch logic based on file extension to route to appropriate processing path",
+      "inputs": {
+        "expression": "triggerOutputs()['body/fileName']",
+        "extensionCheck": "endsWith(triggerOutputs()['body/fileName'], '.pdf') OR endsWith(triggerOutputs()['body/fileName'], '.txt')"
+      },
+      "outputs": {
+        "routePath": "One of: pdf_path, txt_path, error_path"
+      },
+      "branches": {
+        "pdf": {
+          "condition": "endsWith(body('fileName'), '.pdf')",
+          "nextStep": "Step 2 - PDF Processing"
+        },
+        "txt": {
+          "condition": "endsWith(body('fileName'), '.txt')",
+          "nextStep": "Step 2 - Text Processing"
+        },
+        "default": {
+          "condition": "all other extensions",
+          "nextStep": "Error Handler - Unsupported Format"
+        }
+      },
+      "error_handling": {
+        "type": "Try/Catch",
+        "onError": "Log error to SharePoint error list and notify administrator"
+      }
+    },
+    {
+      "stepNumber": 2,
+      "name": "Extract Text from Document",
+      "type": "Parallel Action",
+      "description": "Branch 2a (PDF) and 2b (Text) execute in parallel",
+      "branches": [
+        {
+          "branchName": "2a - Extract from PDF",
+          "type": "Azure Function Call",
+          "description": "Call Python PDF extraction function",
+          "inputs": {
+            "functionName": "extractPdfText",
+            "parameters": {
+              "fileId": "triggerOutputs()['body/fileId']",
+              "filePath": "triggerOutputs()['body/filePath']"
+            }
+          },
+          "outputs": {
+            "extractedText": "Full text content from PDF",
+            "pageCount": "Number of pages",
+            "extractionQuality": "Confidence score 0-1"
+          },
+          "error_handling": {
+            "type": "Try/Catch",
+            "onError": "Attempt OCR if text extraction fails, then continue"
+          }
+        },
+        {
+          "branchName": "2b - Load Text File",
+          "type": "Azure Blob Storage Action",
+          "description": "Read raw text file content",
+          "inputs": {
+            "containerName": "docs-bruts",
+            "blobName": "triggerOutputs()['body/fileName']"
+          },
+          "outputs": {
+            "rawText": "Full file content as string"
+          },
+          "error_handling": {
+            "type": "Try/Catch",
+            "onError": "Log file read error and terminate workflow"
+          }
+        }
+      ]
+    },
+    {
+      "stepNumber": "2e",
+      "name": "Duplicate Detection",
+      "type": "Azure Function Call",
+      "description": "Check if document already exists in system using SHA-256 hashing",
+      "inputs": {
+        "functionName": "detectDuplicates",
+        "parameters": {
+          "fileContent": "outputs('Step 2a')['extractedText'] OR outputs('Step 2b')['rawText']",
+          "fileName": "triggerOutputs()['body/fileName']"
+        }
+      },
+      "outputs": {
+        "duplicateStatus": "new | duplicate | new_version",
+        "documentHash": "SHA-256 hash",
+        "previousPath": "Path to previous version if applicable"
+      },
+      "branches": {
+        "isDuplicate": {
+          "condition": "equals(outputs('Step 2e')['duplicateStatus'], 'duplicate')",
+          "action": "Log warning and skip to cleanup step"
+        },
+        "isNewVersion": {
+          "condition": "equals(outputs('Step 2e')['duplicateStatus'], 'new_version')",
+          "action": "Continue with processing (will replace previous version)"
+        },
+        "isNew": {
+          "condition": "equals(outputs('Step 2e')['duplicateStatus'], 'new')",
+          "action": "Continue with processing"
+        }
+      },
+      "error_handling": {
+        "type": "Try/Catch",
+        "onError": "Log error but continue with processing (assume new document)"
+      }
+    },
+    {
+      "stepNumber": 3,
+      "name": "Classify Document Type",
+      "type": "Azure OpenAI Call",
+      "description": "Use GPT-4o to determine document type and extract key metadata",
+      "inputs": {
+        "apiEndpoint": "eastus.api.cognitive.microsoft.com",
+        "model": "gpt-4o",
+        "temperature": 0.3,
+        "prompt": "Analyze the following medical document and classify its type as one of: bilan_biologique, compte_rendu_medecin, ordonnance, compte_rendu_imagerie, courrier_specialiste, questionnaire. Return JSON with fields: type, confidence (0-1), justification.",
+        "textInput": "outputs('Step 2a')['extractedText'] OR outputs('Step 2b')['rawText']",
+        "maxTokens": 500
+      },
+      "outputs": {
+        "documentType": "Classified document type",
+        "typeConfidence": "Confidence score 0-1",
+        "justification": "Reason for classification"
+      },
+      "error_handling": {
+        "type": "Try/Catch",
+        "onError": "Log classification error and send to manual review queue"
+      }
+    },
+    {
+      "stepNumber": "3b",
+      "name": "Cross-validation of Classification",
+      "type": "Conditional Logic",
+      "description": "If confidence < 0.7, route to manual review; otherwise continue",
+      "condition": "less(outputs('Step 3')['typeConfidence'], 0.7)",
+      "branches": {
+        "lowConfidence": {
+          "condition": "true",
+          "action": "Create task in SharePoint task list for manual review and skip to Step 5"
+        },
+        "highConfidence": {
+          "condition": "false",
+          "action": "Continue to Step 4"
+        }
+      }
+    },
+    {
+      "stepNumber": 4,
+      "name": "Structure JSON Output",
+      "type": "Azure OpenAI Call",
+      "description": "Generate structured JSON output according to document type schema",
+      "inputs": {
+        "apiEndpoint": "eastus.api.cognitive.microsoft.com",
+        "model": "gpt-4o",
+        "temperature": 0.2,
+        "prompt": "Extract and structure data from the following DOCUMENT_TYPE medical document. Return valid JSON conforming to the schema_version 1.1. Include raw_text_excerpt field with original text excerpt.",
+        "schemaType": "outputs('Step 3')['documentType']",
+        "textInput": "outputs('Step 2a')['extractedText'] OR outputs('Step 2b')['rawText']",
+        "dynamicPromptByType": {
+          "bilan_biologique": "Extract all lab results. For each abnormal result, include: marqueur, valeur, unite, norme, statut (eleve/bas/normal)",
+          "compte_rendu_medecin": "Extract: antecedents, hypotheses_diagnostiques, examens_demandes, traitements_en_cours, traitements_proposes",
+          "ordonnance": "Extract all medications with: nom, dosage, posologie, duree",
+          "compte_rendu_imagerie": "Extract modalite (IRM/Radio/Scanner/Echographie), resultats, conclusions",
+          "courrier_specialiste": "Extract: diagnostic, traitement_propose, recommandations",
+          "questionnaire": "Extract sections with questions and reponses"
+        },
+        "maxTokens": 2000
+      },
+      "outputs": {
+        "structuredJson": "Validated JSON output matching schema",
+        "extractionQuality": "Quality score for extraction",
+        "warnings": "Any data quality warnings"
+      },
+      "error_handling": {
+        "type": "Try/Catch",
+        "onError": "Log extraction error, store raw text, and mark for manual review"
+      }
+    },
+    {
+      "stepNumber": 5,
+      "name": "Validate JSON Output",
+      "type": "Azure Function Call",
+      "description": "Validate JSON against corresponding schema and verify required fields",
+      "inputs": {
+        "functionName": "validateJson",
+        "parameters": {
+          "jsonData": "outputs('Step 4')['structuredJson']",
+          "schemaType": "outputs('Step 3')['documentType']"
+        }
+      },
+      "outputs": {
+        "isValid": "Boolean - schema validation result",
+        "validationErrors": "Array of validation error messages",
+        "rawTextExcerptCheck": "Boolean - raw_text_excerpt present and non-empty",
+        "schemaVersionCheck": "Boolean - schema_version == 1.1"
+      },
+      "branches": {
+        "validationFails": {
+          "condition": "equals(outputs('Step 5')['isValid'], false)",
+          "action": "Log validation errors, store output for inspection, and mark for manual review"
+        },
+        "validationPasses": {
+          "condition": "equals(outputs('Step 5')['isValid'], true)",
+          "action": "Continue to Step 6"
+        }
+      }
+    },
+    {
+      "stepNumber": 6,
+      "name": "Store in SharePoint + Update List",
+      "type": "Parallel Actions",
+      "description": "Save structured JSON to SharePoint and update document metadata list",
+      "branches": [
+        {
+          "branchName": "6a - Store JSON File",
+          "type": "Azure Blob Storage Action",
+          "description": "Save structured JSON to processed documents container",
+          "inputs": {
+            "containerName": "docs-processed",
+            "blobName": "concat(outputs('Step 3')['documentType'], '/', replace(triggerOutputs()['body/fileName'], '.pdf|.txt', ''), '.json')",
+            "content": "outputs('Step 4')['structuredJson']",
+            "contentType": "application/json"
+          },
+          "outputs": {
+            "jsonUri": "URI to stored JSON file",
+            "storageStatus": "Success/Failure"
+          },
+          "error_handling": {
+            "type": "Try/Catch",
+            "onError": "Log storage error and send alert"
+          }
+        },
+        {
+          "branchName": "6b - Update SharePoint List",
+          "type": "SharePoint List Item Action",
+          "description": "Create/update record in document metadata list",
+          "inputs": {
+            "listId": "DocumentMetadata",
+            "itemFields": {
+              "Title": "triggerOutputs()['body/fileName']",
+              "DocumentType": "outputs('Step 3')['documentType']",
+              "ProcessedDate": "utcNow()",
+              "JsonUri": "outputs('6a')['jsonUri']",
+              "DuplicateStatus": "outputs('Step 2e')['duplicateStatus']",
+              "ExtractionQuality": "outputs('Step 4')['extractionQuality']",
+              "ValidationStatus": "outputs('Step 5')['isValid']"
+            }
+          },
+          "outputs": {
+            "listItemId": "ID of created/updated list item",
+            "updateStatus": "Success/Failure"
+          },
+          "error_handling": {
+            "type": "Try/Catch",
+            "onError": "Log update error but do not block workflow"
+          }
+        }
+      ]
+    },
+    {
+      "stepNumber": 7,
+      "name": "Trigger Chantier 6 Downstream Process",
+      "type": "Cloud Flow Trigger",
+      "description": "Trigger the next workflow (Chantier 6) for additional processing/enrichment",
+      "inputs": {
+        "flowId": "chantier6-enrichment-flow",
+        "parameters": {
+          "documentType": "outputs('Step 3')['documentType']",
+          "jsonUri": "outputs('Step 6a')['jsonUri']",
+          "listItemId": "outputs('Step 6b')['listItemId']",
+          "documentHash": "outputs('Step 2e')['documentHash']"
+        }
+      },
+      "outputs": {
+        "triggerStatus": "Flow triggered successfully or error",
+        "chantier6FlowRunId": "Run ID of triggered flow"
+      },
+      "error_handling": {
+        "type": "Try/Catch",
+        "onError": "Log trigger error but mark as non-critical"
+      }
+    }
+  ],
+  "errorHandling": {
+    "globalErrorHandler": {
+      "type": "Scope",
+      "description": "Wraps main workflow steps in try/catch",
+      "onError": {
+        "actions": [
+          {
+            "name": "Log Error Details",
+            "type": "SendEmailNotification",
+            "inputs": {
+              "to": "datagovernance@hospital.fr",
+              "subject": "Medical Document Processing Error",
+              "body": "Error in Chantier 5 processing:\nFile: @{triggerOutputs()['body/fileName']}\nError: @{outputs('Error')['message']}\nTimestamp: @{utcNow()}"
+            }
+          },
+          {
+            "name": "Create Error Record",
+            "type": "SharePoint List Item Action",
+            "inputs": {
+              "listId": "ProcessingErrors",
+              "itemFields": {
+                "FileName": "triggerOutputs()['body/fileName']",
+                "ErrorMessage": "outputs('Error')['message']",
+                "ErrorTime": "utcNow()",
+                "WorkflowStep": "Identified from error context",
+                "Status": "Needs Investigation"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "stepLevelHandlers": [
+      {
+        "stepName": "Extract Text from Document",
+        "onFailure": {
+          "action": "Attempt OCR if PDF extraction fails; if text still unavailable, mark document for manual review"
+        }
+      },
+      {
+        "stepName": "Classify Document Type",
+        "onFailure": {
+          "action": "If API call fails, route to manual classification queue"
+        }
+      },
+      {
+        "stepName": "Structure JSON Output",
+        "onFailure": {
+          "action": "Store raw extracted text as fallback; mark for manual structuring"
+        }
+      },
+      {
+        "stepName": "Validate JSON Output",
+        "onFailure": {
+          "action": "Log validation errors; attempt to auto-correct common issues; if still invalid, mark for review"
+        }
+      }
+    ]
+  },
+  "dataFlows": {
+    "triggerToStep2": {
+      "source": "SharePoint trigger",
+      "target": "Text extraction",
+      "data": "File ID, file name, file content stream"
+    },
+    "step2ToStep3": {
+      "source": "Text extraction",
+      "target": "Document classification",
+      "data": "Extracted text (truncated to first 8000 tokens for API efficiency)"
+    },
+    "step3ToStep4": {
+      "source": "Classification",
+      "target": "JSON structuring",
+      "data": "Determined document type and confidence score"
+    },
+    "step4ToStep5": {
+      "source": "JSON structuring",
+      "target": "Validation",
+      "data": "Structured JSON output"
+    },
+    "step5ToStep6": {
+      "source": "Validation",
+      "target": "Storage and metadata",
+      "data": "Validated JSON and validation status"
+    },
+    "step6ToStep7": {
+      "source": "Storage",
+      "target": "Chantier 6 trigger",
+      "data": "Document type, JSON URI, list item ID, document hash"
+    }
+  },
+  "compliance": {
+    "gdpr": {
+      "dataMinimization": "Only varTexte sent to Azure OpenAI; patient identifiers are anonymized",
+      "dataRetention": "Processed JSON retained 2 years; raw documents in archive tier",
+      "dataLocation": "France Central (Azure region) for all processing"
+    },
+    "hipaa": "Not applicable (French medical institution)",
+    "hds": "Healthcare Data Hosting compliance - Azure services certified HDS"
+  },
+  "monitoring": {
+    "metrics": [
+      "Processing time per document",
+      "Success vs. error rates",
+      "Classification confidence distribution",
+      "Duplicate detection rate"
+    ],
+    "logs": "All activities logged to Azure Application Insights"
+  }
+}

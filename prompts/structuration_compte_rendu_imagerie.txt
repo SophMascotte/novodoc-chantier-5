@@ -1,0 +1,21 @@
+Tu reçois le texte brut d'un compte rendu d'imagerie médicale.
+Extrais et structure en JSON selon ce schéma exact :
+{
+  "type": "compte_rendu_imagerie",
+  "schema_version": "1.1",
+  "date": "YYYY-MM-DD",
+  "modalite": "IRM|Radio|Scanner|Echographie|Autre",
+  "region": "",
+  "medecin_radiologue": "",
+  "indication": "",
+  "technique": "",
+  "resultats": "",
+  "anomalies_detectees": [],
+  "conclusion": "",
+  "raw_text_excerpt": "<200 premiers caractères du texte source>"
+}
+
+Règles :
+- Ne jamais inventer de données. Si absent, laisser "" ou [].
+- Temperature : 0.1
+- Réponds UNIQUEMENT avec le JSON. Aucun texte autour.

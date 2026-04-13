@@ -1,0 +1,38 @@
+{
+  "type": "bilan_biologique",
+  "schema_version": "1.1",
+  "date": "2025-03-12",
+  "laboratoire": "Laboratoire Biomedis",
+  "localisation_laboratoire": "Paris 15e",
+  "prescripteur": "Dr Martin",
+  "resultats_anormaux": [
+    {
+      "marqueur": "TSH",
+      "valeur": 4.8,
+      "unite": "mUI/L",
+      "norme": "0.4-2.5",
+      "statut": "eleve"
+    },
+    {
+      "marqueur": "Ferritine",
+      "valeur": 12,
+      "unite": "µg/L",
+      "norme": "30-300",
+      "statut": "bas"
+    },
+    {
+      "marqueur": "Vitamine D",
+      "valeur": 18,
+      "unite": "ng/mL",
+      "norme": "30-80",
+      "statut": "bas"
+    }
+  ],
+  "resultats_normaux": [
+    "T3L",
+    "T4L",
+    "NFS",
+    "CRP"
+  ],
+  "raw_text_excerpt": "Laboratoire Biomedis — Paris 15e\nPrescripteur : Dr Martin — 12/03/2025\n\nTSH : 4.8 mUI/L (norme 0.4-2.5) — ÉLEVÉ\nFerritine : 12 µg/L (norme 30-300) — BAS\nVitamine D : 18 ng/mL (norme 30-80) — INSUFFISANT\nT3L : 4.2 pmol/L (norme 3.1-6.8) — normal\nT4L : 16.1 pmol/L (norme 12-22) — normal\nNFS : dans les normes\nCRP : 2.1 mg/L (norme < 5) — normal"
+}

@@ -1,0 +1,26 @@
+Tu reçois le texte brut d'un bilan biologique médical.
+Extrais et structure en JSON selon ce schéma exact :
+{
+  "type": "bilan_biologique",
+  "schema_version": "1.1",
+  "date": "YYYY-MM-DD",
+  "laboratoire": "",
+  "medecin_prescripteur": "",
+  "resultats_anormaux": [
+    {
+      "marqueur": "",
+      "valeur": "",
+      "unite": "",
+      "norme": "",
+      "statut": "eleve|bas|normal"
+    }
+  ],
+  "resultats_normaux": ["marqueur1", "marqueur2"],
+  "commentaires_biologiste": "",
+  "raw_text_excerpt": "<200 premiers caractères du texte source>"
+}
+
+Règles :
+- Ne jamais inventer de données. Si absent, laisser "" ou [].
+- Temperature : 0.1
+- Réponds UNIQUEMENT avec le JSON. Aucun texte autour.

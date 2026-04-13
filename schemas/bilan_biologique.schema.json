@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bilan Biologique Schema",
+  "description": "Schema for validating biological test results (bilan biologique)",
+  "type": "object",
+  "required": ["type", "schema_version", "date"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["bilan_biologique"],
+      "description": "Document type identifier"
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.1"],
+      "description": "Schema version"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Test date (YYYY-MM-DD format)"
+    },
+    "laboratoire": {
+      "type": "string",
+      "description": "Laboratory name"
+    },
+    "prescripteur": {
+      "type": "string",
+      "description": "Prescribing physician name"
+    },
+    "resultats_anormaux": {
+      "type": "array",
+      "description": "Array of abnormal test results",
+      "items": {
+        "type": "object",
+        "required": ["marqueur", "valeur", "unite", "norme", "statut"],
+        "properties": {
+          "marqueur": {
+            "type": "string",
+            "description": "Test marker/parameter name (e.g., TSH, Ferritine)"
+          },
+          "valeur": {
+            "type": "number",
+            "description": "Measured value"
+          },
+          "unite": {
+            "type": "string",
+            "description": "Unit of measurement"
+          },
+          "norme": {
+            "type": "string",
+            "description": "Normal reference range"
+          },
+          "statut": {
+            "type": "string",
+            "enum": ["eleve", "bas", "normal"],
+            "description": "Result status"
+          }
+        }
+      }
+    },
+    "resultats_normaux": {
+      "type": "array",
+      "description": "Array of normal test results",
+      "items": {
+        "type": "string",
+        "description": "Test name"
+      }
+    },
+    "raw_text_excerpt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Original text excerpt from the document"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Compte Rendu Médecin Schema",
+  "description": "Schema for validating physician medical reports (compte rendu médecin)",
+  "type": "object",
+  "required": ["type", "schema_version", "date", "medecin"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["compte_rendu_medecin"],
+      "description": "Document type identifier"
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.1"],
+      "description": "Schema version"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Report date (YYYY-MM-DD format)"
+    },
+    "medecin": {
+      "type": "string",
+      "description": "Physician name"
+    },
+    "specialite": {
+      "type": "string",
+      "description": "Medical specialty"
+    },
+    "antecedents": {
+      "type": "array",
+      "description": "Medical history",
+      "items": {
+        "type": "string"
+      }
+    },
+    "motif_consultation": {
+      "type": "string",
+      "description": "Reason for consultation"
+    },
+    "examen_clinique": {
+      "type": "string",
+      "description": "Clinical examination findings"
+    },
+    "hypotheses_diagnostiques": {
+      "type": "array",
+      "description": "Diagnostic hypotheses",
+      "items": {
+        "type": "string"
+      }
+    },
+    "examens_demandes": {
+      "type": "array",
+      "description": "Requested tests or examinations",
+      "items": {
+        "type": "string"
+      }
+    },
+    "traitements_en_cours": {
+      "type": "array",
+      "description": "Current treatments",
+      "items": {
+        "type": "string"
+      }
+    },
+    "traitements_proposes": {
+      "type": "array",
+      "description": "Proposed treatments",
+      "items": {
+        "type": "string"
+      }
+    },
+    "conclusions": {
+      "type": "string",
+      "description": "Conclusions and recommendations"
+    },
+    "raw_text_excerpt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Original text excerpt from the document"
+    }
+  },
+  "additionalProperties": true
+}

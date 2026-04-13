@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Courrier Spécialiste Schema",
+  "description": "Schema for validating specialist correspondence letters (courrier de spécialiste)",
+  "type": "object",
+  "required": ["type", "schema_version", "date"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["courrier_specialiste"],
+      "description": "Document type identifier"
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.1"],
+      "description": "Schema version"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Letter date (YYYY-MM-DD format)"
+    },
+    "specialiste": {
+      "type": "string",
+      "description": "Specialist physician name"
+    },
+    "specialite": {
+      "type": "string",
+      "description": "Medical specialty"
+    },
+    "medecin_traitant": {
+      "type": "string",
+      "description": "Referring physician name"
+    },
+    "motif_consultation": {
+      "type": "string",
+      "description": "Reason for specialist consultation"
+    },
+    "antecedents": {
+      "type": "array",
+      "description": "Relevant medical history",
+      "items": {
+        "type": "string"
+      }
+    },
+    "resultats_examens": {
+      "type": "string",
+      "description": "Examination and test results"
+    },
+    "diagnostic": {
+      "type": "string",
+      "description": "Specialist's diagnosis"
+    },
+    "traitement_propose": {
+      "type": "string",
+      "description": "Proposed treatment"
+    },
+    "recommandations": {
+      "type": "array",
+      "description": "Recommendations and follow-up",
+      "items": {
+        "type": "string"
+      }
+    },
+    "raw_text_excerpt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Original text excerpt from the document"
+    }
+  },
+  "additionalProperties": true
+}

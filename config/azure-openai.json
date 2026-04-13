@@ -1,0 +1,18 @@
+{
+  "service_name": "novodoc-openai",
+  "resource_group": "rg-novodoc-prod",
+  "region": "francecentral",
+  "model_deployment": "gpt-4o",
+  "model_version": "2024-11-20",
+  "api_version": "2024-10-21",
+  "endpoint": "https://novodoc-openai.openai.azure.com/",
+  "default_parameters": {
+    "temperature": 0.1,
+    "max_tokens": 4096,
+    "top_p": 1
+  },
+  "abuse_monitoring_opt_out": true,
+  "data_retention_days": 0,
+  "hds_certified": true,
+  "notes": "Temperature 0.1 pour précision maximale. Opt-out abuse monitoring activé pour RGPD."
+}

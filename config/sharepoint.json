@@ -1,0 +1,9 @@
+{
+  "site_url": "https://novodoc.sharepoint.com/sites/novodoc",
+  "patient_folder_pattern": "/Patients/{PatientID}/",
+  "docs_bruts_path": "docs_bruts",
+  "docs_traites_path": "docs_traites",
+  "list_name": "Novodoc_Documents",
+  "supported_extensions": [".pdf", ".docx", ".xlsx", ".jpg", ".jpeg", ".png", ".heic"],
+  "json_naming_pattern": "{NomFichier}_{YYYYMMDD}.json"
+}

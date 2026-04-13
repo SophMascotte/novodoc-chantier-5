@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Compte Rendu Imagerie Schema",
+  "description": "Schema for validating imaging study reports (compte rendu d'imagerie)",
+  "type": "object",
+  "required": ["type", "schema_version", "date", "modalite"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["compte_rendu_imagerie"],
+      "description": "Document type identifier"
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.1"],
+      "description": "Schema version"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Imaging study date (YYYY-MM-DD format)"
+    },
+    "modalite": {
+      "type": "string",
+      "enum": ["IRM", "Radio", "Scanner", "Echographie", "Autre"],
+      "description": "Imaging modality"
+    },
+    "site_anatomique": {
+      "type": "string",
+      "description": "Anatomical site examined"
+    },
+    "radiologue": {
+      "type": "string",
+      "description": "Radiologist name"
+    },
+    "indications": {
+      "type": "string",
+      "description": "Clinical indications for imaging"
+    },
+    "technique": {
+      "type": "string",
+      "description": "Imaging technique details"
+    },
+    "resultats": {
+      "type": "string",
+      "description": "Imaging findings"
+    },
+    "conclusions": {
+      "type": "string",
+      "description": "Conclusions and impressions"
+    },
+    "recommandations": {
+      "type": "string",
+      "description": "Follow-up recommendations"
+    },
+    "raw_text_excerpt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Original text excerpt from the document"
+    }
+  },
+  "additionalProperties": true
+}

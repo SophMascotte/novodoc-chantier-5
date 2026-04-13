@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Questionnaire Schema",
+  "description": "Schema for validating medical questionnaires and patient surveys",
+  "type": "object",
+  "required": ["type", "schema_version", "date"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["questionnaire"],
+      "description": "Document type identifier"
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.1"],
+      "description": "Schema version"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Questionnaire date (YYYY-MM-DD format)"
+    },
+    "titre": {
+      "type": "string",
+      "description": "Questionnaire title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Questionnaire description"
+    },
+    "patient": {
+      "type": "string",
+      "description": "Patient identifier or name"
+    },
+    "sections": {
+      "type": "array",
+      "description": "Questionnaire sections with responses",
+      "items": {
+        "type": "object",
+        "required": ["titre", "reponses"],
+        "properties": {
+          "titre": {
+            "type": "string",
+            "description": "Section title"
+          },
+          "description": {
+            "type": "string",
+            "description": "Section description"
+          },
+          "reponses": {
+            "type": "array",
+            "description": "Responses to questions in this section",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string",
+                  "description": "Question text"
+                },
+                "reponse": {
+                  "description": "Answer (can be string, number, boolean, or array)"
+                },
+                "score": {
+                  "type": "number",
+                  "description": "Numerical score if applicable"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "scores_totaux": {
+      "type": "object",
+      "description": "Overall questionnaire scores",
+      "properties": {
+        "score_total": {
+          "type": "number",
+          "description": "Total score"
+        },
+        "interpretation": {
+          "type": "string",
+          "description": "Score interpretation"
+        }
+      }
+    },
+    "raw_text_excerpt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Original text excerpt from the document"
+    }
+  },
+  "additionalProperties": true
+}

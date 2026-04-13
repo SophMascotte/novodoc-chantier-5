@@ -1,0 +1,11 @@
+{
+  "service_name": "novodoc-doc-intelligence",
+  "resource_group": "rg-novodoc-prod",
+  "region": "francecentral",
+  "sku": "S0",
+  "endpoint": "https://novodoc-doc-intelligence.cognitiveservices.azure.com/",
+  "api_version": "2024-11-30",
+  "features": ["read", "layout"],
+  "hds_certified": true,
+  "notes": "Région France Central obligatoire pour conformité HDS"
+}
